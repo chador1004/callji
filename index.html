@@ -73,6 +73,10 @@ header h1 span{font-size:15px;color:var(--acc);font-weight:600}
 <h2>무료 심야셔틀 <small id="freeInfo"></small></h2>
 <div id="free"></div>
 </section>
+<section id="liveSec" hidden>
+<h2>실시간 버스 도착 <small id="liveAt"></small></h2>
+<div id="live"></div>
+</section>
 <section>
 <h2>심야버스 <small>근처 3km 안 정류장</small></h2>
 <div id="night"></div>
@@ -100,6 +104,7 @@ header h1 span{font-size:15px;color:var(--acc);font-weight:600}
 </style>
 <section>
 <h2>공유자전거 <small id="bkRegion"></small></h2>
+<div id="liveBike"></div>
 <div class="card" id="bikes"></div>
 <p class="note">앱에서 한 번 확인하고 "된다/안 된다"를 눌러 두면, 이 지역에서는 다시 열어 볼 필요가 없어요.</p>
 </section>
@@ -202,7 +207,32 @@ function render(){
  $("foot").textContent=`데이터 기준일 ${D.updated} · 좌표와 요금은 대략적인 값이에요.`;
 }
 
-function setHere(la,lo,label,sub){here={la,lo};$("locTxt").textContent=label;$("locSub").textContent=sub||"";render()}
+let liveT=0;
+function live(force){
+ if(!D||!D.live||!here)return;
+ if(!force&&Date.now()-liveT<45000)return;liveT=Date.now();
+ $("liveSec").hidden=false;$("liveAt").textContent="불러오는 중…";
+ fetch(D.live+"/near?lat="+here.la+"&lng="+here.lo).then(r=>r.json()).then(j=>{
+  const t=new Date();$("liveAt").textContent=String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0")+" 기준";
+  const st=j.stations||[];
+  $("live").innerHTML=st.length?st.map(s=>{
+   const list=(s.buses||[]).slice().sort((a,b)=>(a.min==null?999:a.min)-(b.min==null?999:b.min)).slice(0,6);
+   const bs=list.map(b=>{
+    let m;
+    if(b.msg!==undefined)m=b.msg||"정보 없음";
+    else m=b.min==null?"도착 정보 없음":(b.min+"분 후"+(b.left!=null?" ("+b.left+"정류장 전)":""));
+    const off=/운행종료|출발대기|정보 없음/.test(m);
+    return '<div class="st"><b>'+esc(b.route)+'</b><span class="'+(off?"off":"on")+'">'+esc(m)+'</span></div>';
+   }).join("")||'<p class="note">지금 도착 예정인 버스가 없어요.</p>';
+   return '<div class="card"><div class="top"><span class="tag tNight">'+esc(s.src)+'</span><b>'+esc(s.name)+'</b><span class="note">'+esc(s.no)+'</span></div><div class="meta">'+fmt(s.dist/1000)+' '+how(s.dist/1000)+'</div>'+bs+'</div>';
+  }).join(""):'<p class="note">근처 400m 안에 버스 정류장이 없어요.</p>';
+  if(j.errors&&j.errors.length&&!st.length)$("live").innerHTML+='<p class="warn">'+esc(j.errors.join(" / "))+'</p>';
+  const bk=j.bikes||[];
+  $("liveBike").innerHTML=bk.length?'<div class="card">'+bk.map(b=>'<div class="st"><b>따릉이 · '+esc(String(b.name).split(". ").slice(-1)[0])+'</b><span class="'+(b.n>0?"on":"off")+'">'+b.n+'대 · '+fmt(b.dist/1000)+'</span></div>').join("")+'</div>':"";
+ }).catch(()=>{$("liveAt").textContent="연결 실패";});
+}
+
+function setHere(la,lo,label,sub){here={la,lo};$("locTxt").textContent=label;$("locSub").textContent=sub||"";render();live(true)}
 function fromHash(){const m=location.hash.match(/^#at(\d+)-(\d+)-(\d+)-(\d+)/);if(!m)return false;setHere(+(m[1]+"."+m[2]),+(m[3]+"."+m[4]),"📍 단축어로 받은 위치","");return true}
 function fail(msg){if(fromHash())return;$("locTxt").textContent="위치를 못 잡았어요";$("locSub").textContent=msg+" 지역을 직접 골라 주세요.";if(!here){here={la:37.4980,lo:127.0276};render()}}
 function gps(){
@@ -221,7 +251,7 @@ document.addEventListener("click",e=>{
 });
 $("add").addEventListener("submit",e=>{e.preventDefault();if(!here)return;mine.push({n:$("aName").value.trim(),t:$("aType").value,g:$("aGrade").value,memo:$("aMemo").value.trim(),la:here.la,lo:here.lo});sv("cj_mine",mine);e.target.reset();render()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)gps()});
-setInterval(render,30000);
+setInterval(render,30000);setInterval(()=>live(false),60000);
 
 fetch("data.json?v="+Date.now()).then(r=>r.json()).then(j=>{D=j;sv("cj_data",j)}).catch(()=>{}).finally(()=>{
  if(!D){$("locTxt").textContent="데이터를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.";return}
