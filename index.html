@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>콜지 찾기</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="콜지 찾기">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b1220">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0BAMAAADP4xsBAAAAGFBMVEX/0z9AQ0IMEiALEiELEiALEh8KEiIFCx44HnjkAAAFJ0lEQVR42u2bz2/cRBTHZyZrOERZZisRCVVJrRUCiahtThxRKvW0UVabSsslFzgE/hgOvaPS9JILIV0riHLlhsoipLSqkCq6OIl8CIHGRKIstWJzSLDHu56Z55nnINDmlBknn33+zvs1Yy+9Sar6YWSCnqAn6Al6gp6gJ+gLQtdK/G3sE+ZWgI59UuuSyIPToeiB0yXRFnG6JPKasH+hN2Emd6ONJCSEkMZsp7/voqHjoPPpcTpqvLuwA2FPNSHk5TthNhwOBt2HHMX54qB1NxQnksPNto9i9d7K7eHI1B+D7iECOr7x2XBs8sXz3xrWgsTBnXB8Nnl6y7dG77fCounkXttWkPjNL4aFF148P+Z2VgcPQ8mVp207q+P3vpbH/p/cxurgvvzaL20bq+P5b1UpS222xup51cWjaxaCBPeU9+Sao+NWqPznTd8YHfTUcqkXUrmMJ880rvtryM2sjlu6WD4xFYT1dOijtiH6INSmRVOtZ37UF3pF1Cisjq+PzjS06R/ahyQj4NkOiTaO82KvPTJBBz/khpfW+1uEffT5z4pPN2vM6PoWaxKy9VbiA9GKZTwJxNHbj5ucENJ49v4Tsewoag0DBgxbPrehuf2BOB/a99ev76R5dt8eLepI19IEyp6IEpwuGqCZaNArO9nvlz/M1SEDDzn4SRjk1orCXEThfKLV9SvC7XyFuU2iK7khr24HxkGCmKBjVEFyo7nOf2S361eGTnLNDPMqE+Sgwu1/KFtgE0GQl5FLurt4IbREz0vT8hVbq0/FwHjZljSZ1DcRJJc7v/SzMBdpziNrD9lPE4ffAiZBRZXZFUcvu+e2xs6GvYcEokXJJ+3B2b76ndySrrn2IRNv3hoMBgOn1ZOnRHABm3vjG3F4eHedEPLdbXDIKA6I4usjGMoJyXeT5NU516jnG73b5FgZsSV6Pvr96VB30x//ZbhN4uUKWwn03KoOLTZV5XZgj3Vo17gUHGgUocuuKTrXOJbVQ41mDyyONDSBrj6WoCvmWmt8ZHbHwmr2QLWQC1ZH4zGXl1i6yGz6EJUiGj10aJUiVy2fFcgVodcsGzO5Ijo9tGi5IletH57IFNHqoS+7MkW0eujRsjxSx+ivXYP8AUNfXjXTA4AuVqSOs+FwjfSAoIsUAegBQRcpUsfagbkmeoDQ44pA9AChxxWp421JXQM9YOhRRUB6wNCjitQx9+hueT2A6Okb4sjZQ7R6Kv9Bu4ho7glljHYaiOgZIviI4y2GaOikRoQTyWnklzginumB/X7IaqYH6eE5H41Ipsg09LwIhvYzRWiHkKkEDR0uZoo4HkF/F8cT/IMin/Px1D+i39HQ3Et95EwPvJCpZ4qcxQsoHCHoZCpVBBwvJc9UVzP/4EhomvnIef7YRkMfnbs0/0ePGl7IGB0NM2gwkot6M44iocfXLNrF8uvxjLSEhL4EWlkTdEKqf8Exotwr8fCOlfEGJ80g20jofmp2anQtwRFkqTKtwwt+T5WioItWLNpDQdeL2gNACWPg8vV/eN3Y4whoanjYD0H3C3c3CQI6XLoIrZOwUxHaEWPmBAHNPcPMwoC9pEE4ssqC0SIaeWXonj2aRqZ1nkE2dmbhyCrqJa2WkVqjeXGLA+gotejXhGB0OmVaCFam44u8MqHOKgtGm9rILdFyP9i2RZMjYvpER2u1a9zSs4p6SbtlpJZo+Vppw1GHnpEfNS2FduhaZVon5N/59prdN09UXnDfEt2XX9OVMFZRL1ntruBvuMZS9YBRc9gAAAAASUVORK5CYII=">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--card:#141d2f;--line:#24304a;--ink:#e9eef7;--mute:#9aa7bd;--acc:#ffd23f;--sup:#3dd6c6;--warn:#ff8a65;--ok:#7ee2a8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 40px)}
+h2{font-size:19px;margin:26px 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2 small{font-size:13px;color:var(--mute);font-weight:400}
+button,select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px}
+button{cursor:pointer}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+a{color:var(--sup)}
+.note{font-size:13px;color:var(--mute)}
+.warn{color:var(--warn);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.top{display:flex;gap:10px;align-items:center}
+.top b{font-size:18px;flex:1}
+.meta{color:var(--mute);font-size:14px;margin-top:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.row>*{flex:1 1 140px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+header h1{font-size:30px;line-height:1.05;margin:4px 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+header h1 span{font-size:15px;color:var(--acc);font-weight:600}
+#gpsBtn{background:var(--acc);color:#111;border:0;font-weight:700}
+#locTxt{font-weight:600}
+</style>
+<header>
+<h1>콜지 찾기 <span id="clock"></span></h1>
+<div class="card">
+<div id="locTxt">위치를 확인하는 중…</div>
+<div id="locSub" class="note"></div>
+<div class="row">
+<button id="gpsBtn">📍 지금 위치로 다시 찾기</button>
+<select id="pick" aria-label="지역 직접 선택"><option value="">지역 직접 선택…</option></select>
+</div>
+</div>
+</header>
+
+<style>
+.g{min-width:44px;min-height:44px;border-radius:10px;font-weight:700;font-size:18px;padding:0}
+.gA{background:var(--acc);color:#111;border:0}.gB{background:var(--sup);color:#111;border:0}.gC{background:#3a4660;border:0}.gq{background:transparent;border:1px dashed var(--mute);color:var(--mute)}
+.how{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;margin-left:4px}
+.walk{background:#1f3b2f;color:var(--ok)}.bike{background:#3b2f1f;color:#ffc46b}.car{background:#2a2f45;color:#b9c4ff}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.links a{font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.tTaxi{background:#5a4512;color:#ffd98a}.tBus{background:#3e2f55;color:#d6b8ff}.tFree{background:#1f4a35;color:var(--ok)}.tNight{background:#1d3557;color:#a8c8ff}
+.st{margin-top:8px;padding:8px 10px;border-radius:10px;background:#0f1728;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.st b{font-size:16px}
+.st .on{color:var(--acc);font-weight:700}.st .off{color:var(--mute)}
+</style>
+<section>
+<h2>가까운 콜지 <small>등급을 누르면 바뀌어요</small></h2>
+<div id="calls"></div>
+</section>
+<section id="freeSec">
+<h2>무료 심야셔틀 <small id="freeInfo"></small></h2>
+<div id="free"></div>
+</section>
+<section>
+<h2>심야버스 <small>근처 3km 안 정류장</small></h2>
+<div id="night"></div>
+</section>
+<section>
+<h2>택틀 거점</h2>
+<div id="taxis"></div>
+</section>
+<section>
+<h2>사설 셔틀 모이는 곳</h2>
+<div id="buses"></div>
+<p class="note">사설 셔틀 시간은 공개된 정보가 거의 없어요. 현장에서 알게 되면 아래 "여기를 저장하기"로 메모해 두세요.</p>
+</section>
+<section>
+<h2>내가 저장한 곳</h2>
+<div id="mine"></div>
+</section>
+
+<style>
+.bk{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.bk:first-child{border-top:0}
+.bk i{font-style:normal;color:var(--mute);font-weight:700}
+.bs{min-width:96px}
+.ok{background:#1f3b2f;color:var(--ok);border-color:#2f6b4c}.no{background:#3b1f24;color:#ff9aa5;border-color:#6b2f3a}
+</style>
+<section>
+<h2>공유자전거 <small id="bkRegion"></small></h2>
+<div class="card" id="bikes"></div>
+<p class="note">앱에서 한 번 확인하고 "된다/안 된다"를 눌러 두면, 이 지역에서는 다시 열어 볼 필요가 없어요.</p>
+</section>
+
+<section>
+<h2>여기를 저장하기</h2>
+<form id="add" class="card" style="display:grid;gap:8px">
+<input id="aName" placeholder="이름 (예: 인계동 택틀 모이는 편의점)" required>
+<div class="row" style="margin:0">
+<select id="aType"><option value="call">콜지</option><option value="taxi">택틀 거점</option><option value="bus">사설 셔틀 정류장</option></select>
+<select id="aGrade"><option value="A">A급</option><option value="B">B급</option><option value="C" selected>C급</option></select>
+</div>
+<input id="aMemo" placeholder="메모 (예: 02:30쯤 강남행 셔틀, 5천원)">
+<button type="submit" style="background:var(--sup);color:#111;border:0;font-weight:700">지금 위치로 저장</button>
+<p class="note" style="margin:0">이 아이폰에만 저장돼요. 모두 반영하고 싶은 정보는 Claude에게 말해 주세요.</p>
+</form>
+<p class="note" id="foot"></p>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dist=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const fmt=k=>k<1?Math.round(k*1000)+"m":k.toFixed(1)+"km";
+const how=k=>{const w=k*1.3;if(w<=1)return`<span class="how walk">도보 ${Math.max(1,Math.round(w/4.5*60))}분</span>`;if(w<=8)return`<span class="how bike">자전거 ${Math.round(w/14*60)}분</span>`;return`<span class="how car">차로 ${Math.round(w/40*60)}분쯤</span>`};
+const BIKES=["따릉이","일레클","카카오T 바이크","지쿠"];
+let D=ld("cj_data",null),here=null,grades=ld("cj_grades",{}),bikeSt=ld("cj_bikes",{}),mine=ld("cj_mine",[]);
+
+const links=(n,la,lo)=>{const e=encodeURIComponent(n),me=encodeURIComponent("내 위치");
+ return`<div class="links"><a href="https://map.kakao.com/link/from/${me},${here.la},${here.lo}/to/${e},${la},${lo}">카카오맵 길찾기</a><a href="nmap://route/public?slat=${here.la}&slng=${here.lo}&sname=${me}&dlat=${la}&dlng=${lo}&dname=${e}&appname=callji">네이버지도 대중교통</a></div>`};
+const near=(arr,la,lo,n,max)=>arr.map(x=>({x,k:dist(here.la,here.lo,x[la],x[lo])})).filter(o=>!max||o.k<=max).sort((a,b)=>a.k-b.k).slice(0,n);
+const regionHere=()=>{const o=near(D.calls,3,4,1)[0];return o&&o.k<12?o.x[2]:"기타 지역"};
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const toMin=t=>{const[h,m]=t.split(":").map(Number);return h*60+m};
+const hm=m=>m<60?m+"분 후":Math.floor(m/60)+"시간 "+(m%60?m%60+"분 ":"")+"후";
+
+function freeHTML(){
+ const F=D.free,now=new Date(),h=now.getHours(),mins=h*60+now.getMinutes();
+ const svc=new Date(now);if(h>=12)svc.setDate(svc.getDate()+1);
+ const sd=ymd(svc),[s0,s1]=F.season;
+ if(sd>s1||ymd(now)>s1){$("freeSec").hidden=true;return""}
+ $("freeSec").hidden=false;
+ $("freeInfo").textContent=`${F.days} · ${s1.slice(0,4)}년 ${+s1.slice(5,7)}월 ${+s1.slice(8)}일까지`;
+ if(sd<s0)return`<p class="note">올해 운행은 ${s0}부터예요.</p>`;
+ const runDay=svc.getDay()>=2&&svc.getDay()<=6;
+ const stops=Object.entries(F.stops).map(([id,s])=>({id,s,k:dist(here.la,here.lo,s[1],s[2])})).filter(o=>o.k<=10).sort((a,b)=>a.k-b.k).slice(0,2);
+ if(!stops.length)return`<p class="note">근처 10km 안에 무료셔틀 정류장이 없어요.</p>`;
+ return stops.map(o=>{
+  const rs=F.routes.filter(r=>r.from===o.id);
+  const lines=rs.map(r=>{
+   if(!runDay)return`<div class="st"><b>${esc(r.n)}</b><span class="off">오늘은 운행 안 하는 날</span></div>`;
+   const up=r.t.map(toMin).map(t=>h>=12?t+1440-mins:t-mins).filter(x=>x>=0);
+   if(!up.length)return`<div class="st"><b>${esc(r.n)}</b><span class="off">오늘 운행 끝</span></div>`;
+   const nx=r.t[r.t.length-up.length];
+   return`<div class="st"><b>${esc(r.n)}</b><span class="on">다음 차 ${nx} · ${hm(up[0])}</span></div>`}).join("");
+  return`<div class="card"><div class="top"><span class="tag tFree">무료</span><b>${esc(o.s[0])}</b></div><div class="meta">${fmt(o.k)} ${how(o.k)}</div>${o.s[3]?'<div class="warn">정류장 위치는 대략이에요</div>':""}${lines}${links(o.s[0],o.s[1],o.s[2])}</div>`}).join("");
+}
+
+function nightHTML(){
+ const now=new Date(),h=now.getHours(),mins=h*60+now.getMinutes();
+ const eve=new Date(now);if(h<12)eve.setDate(eve.getDate()-1);
+ const wk=eve.getDay()>=1&&eve.getDay()<=5;
+ const rel=m=>m<720?m+1440:m,cur=rel(mins);
+ const list=(D.nightbus||[]).map(r=>{let b=null;for(const s of r.s){const k=dist(here.la,here.lo,s[1],s[2]);if(!b||k<b.k)b={s,k}}return{r,...b}}).sort((a,b)=>a.k-b.k);
+ const nearList=list.filter(o=>o.k<=3).slice(0,5);
+ const show=nearList.length?nearList:list.slice(0,1);
+ const head=nearList.length?"":'<p class="note">근처 3km 안에는 심야버스가 없어요. 가장 가까운 노선이에요.</p>';
+ return head+show.map(({r,s,k})=>{
+  const a=rel(toMin(r.h[0])),z=rel(toMin(r.h[1]));let st;
+  if(r.days==="weekday"&&!wk)st='<span class="off">오늘은 운행 안 함 (주말)</span>';
+  else if(cur<a)st=`<span class="on">${r.h[0]}부터 운행</span>`;
+  else if(cur<=z)st=`<span class="on">운행 중 · ${r.h[1]}까지</span>`;
+  else st='<span class="off">오늘 운행 끝</span>';
+  return`<div class="card"><div class="top"><span class="tag tNight">${esc(r.r)}</span><b>${esc(r.n)}</b><span class="note">${esc(r.iv)}</span></div><div>${esc(r.d)}</div><div class="meta">가까운 정류장: ${esc(s[0])} · ${fmt(k)} ${how(k)}</div><div class="st"><b>${r.h[0]}~${r.h[1]}</b>${st}</div>${r.note?`<div class="warn">${esc(r.note)}</div>`:""}${links(s[0],s[1],s[2])}</div>`}).join("");
+}
+
+function render(){
+ if(!here||!D)return;
+ const c=new Date();$("clock").textContent=String(c.getHours()).padStart(2,"0")+":"+String(c.getMinutes()).padStart(2,"0");
+ $("calls").innerHTML=near(D.calls,3,4,4).map(({x,k})=>{const g=grades[x[0]]||x[1];return`<div class="card"><div class="top"><button class="g g${g==="?"?"q":g}" data-g="${esc(x[0])}" aria-label="${esc(x[0])} 등급 바꾸기">${g}</button><b>${esc(x[0])}</b></div><div class="meta">${fmt(k)} ${how(k)}</div>${links(x[0],x[3],x[4])}</div>`}).join("");
+ $("free").innerHTML=freeHTML();
+ $("night").innerHTML=nightHTML();
+ const ts=near(D.taxis,3,4,3,25);
+ $("taxis").innerHTML=ts.length?ts.map(({x,k})=>`<div class="card"><div class="top"><span class="tag tTaxi">택틀</span><b>${esc(x[0])}</b></div><div class="meta">${fmt(k)} ${how(k)}</div><div>${esc(x[2])}</div>${links(x[0],x[3],x[4])}</div>`).join(""):'<p class="note">근처 25km 안에 등록된 택틀 거점이 없어요.</p>';
+ const bs=near(D.buses,3,4,2,30);
+ $("buses").innerHTML=bs.length?bs.map(({x,k})=>`<div class="card"><div class="top"><span class="tag tBus">사설</span><b>${esc(x[0])}</b></div><div class="meta">${fmt(k)} ${how(k)}</div><div>${esc(x[2])}</div>${links(x[0],x[3],x[4])}</div>`).join(""):'<p class="note">근처에 등록된 곳이 없어요.</p>';
+ const tl={call:"콜지",taxi:"택틀",bus:"사설 셔틀"};
+ const ms=mine.map((m,i)=>({m,i,k:dist(here.la,here.lo,m.la,m.lo)})).sort((a,b)=>a.k-b.k);
+ $("mine").innerHTML=ms.length?ms.map(({m,i,k})=>`<div class="card"><div class="top"><b>${esc(m.n)}</b><span class="note">${tl[m.t]||""}${m.t==="call"?" "+esc(m.g):""}</span><button data-del="${i}">삭제</button></div><div class="meta">${fmt(k)} ${how(k)}</div>${m.memo?`<div>${esc(m.memo)}</div>`:""}${links(m.n,m.la,m.lo)}</div>`).join(""):'<p class="note">아직 없어요.</p>';
+ const reg=regionHere(),list=reg==="서울"?BIKES:BIKES.slice(1),st=bikeSt[reg]||{},lab={ok:"된다",no:"안 된다"};
+ $("bkRegion").textContent=reg+" · 이용 순서";
+ const best=list.find(b=>st[b]==="ok");
+ $("bikes").innerHTML=list.map((b,i)=>`<div class="bk"><i>${i+1}</i><span>${b}</span><button class="bs ${st[b]||""}" data-b="${b}">${lab[st[b]]||"확인 전"}</button></div>`).join("")+(best?`<p style="margin:8px 0 0">추천: <b>${best}</b></p>`:"");
+ $("foot").textContent=`데이터 기준일 ${D.updated} · 좌표와 요금은 대략적인 값이에요.`;
+}
+
+function setHere(la,lo,label,sub){here={la,lo};$("locTxt").textContent=label;$("locSub").textContent=sub||"";render()}
+function fromHash(){const m=location.hash.match(/^#at(\d+)-(\d+)-(\d+)-(\d+)/);if(!m)return false;setHere(+(m[1]+"."+m[2]),+(m[3]+"."+m[4]),"📍 단축어로 받은 위치","");return true}
+function fail(msg){if(fromHash())return;$("locTxt").textContent="위치를 못 잡았어요";$("locSub").textContent=msg+" 지역을 직접 골라 주세요.";if(!here){here={la:37.4980,lo:127.0276};render()}}
+function gps(){
+ $("locTxt").textContent="위치를 확인하는 중…";
+ if(!navigator.geolocation)return fail("이 브라우저는 위치를 지원하지 않아요.");
+ navigator.geolocation.getCurrentPosition(p=>setHere(p.coords.latitude,p.coords.longitude,"📍 현재 위치","정확도 약 "+Math.round(p.coords.accuracy)+"m"),e=>fail(e.code===1?"위치 권한이 꺼져 있어요. 설정 > 개인정보 보호 > 위치 서비스 > Safari 웹사이트를 '앱을 사용하는 동안'으로 바꿔 주세요.":"GPS 신호가 약해요."),{enableHighAccuracy:true,timeout:10000,maximumAge:20000});
+}
+function fillPick(){const p=$("pick");p.length=1;D.calls.forEach((c,i)=>p.add(new Option(c[2]+" · "+c[0],i)))}
+
+$("pick").addEventListener("change",e=>{const v=e.target.value;if(v==="")return;const c=D.calls[+v];setHere(c[3],c[4],"📍 "+c[0]+" (직접 선택)","");e.target.value=""});
+$("gpsBtn").addEventListener("click",gps);
+document.addEventListener("click",e=>{
+ const g=e.target.closest("[data-g]");if(g){const n=g.dataset.g,c=D.calls.find(x=>x[0]===n),o=["A","B","C","?"],cur=grades[n]||c[1];grades[n]=o[(o.indexOf(cur)+1)%4];sv("cj_grades",grades);render();return}
+ const b=e.target.closest("[data-b]");if(b){const r=regionHere(),o=bikeSt[r]||(bikeSt[r]={}),cur=o[b.dataset.b];if(cur===undefined)o[b.dataset.b]="ok";else if(cur==="ok")o[b.dataset.b]="no";else delete o[b.dataset.b];sv("cj_bikes",bikeSt);render();return}
+ const d=e.target.closest("[data-del]");if(d){mine.splice(+d.dataset.del,1);sv("cj_mine",mine);render()}
+});
+$("add").addEventListener("submit",e=>{e.preventDefault();if(!here)return;mine.push({n:$("aName").value.trim(),t:$("aType").value,g:$("aGrade").value,memo:$("aMemo").value.trim(),la:here.la,lo:here.lo});sv("cj_mine",mine);e.target.reset();render()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)gps()});
+setInterval(render,30000);
+
+fetch("data.json?v="+Date.now()).then(r=>r.json()).then(j=>{D=j;sv("cj_data",j)}).catch(()=>{}).finally(()=>{
+ if(!D){$("locTxt").textContent="데이터를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.";return}
+ fillPick();if(!fromHash())gps();
+});
+}
+</script>
+</body>
+</html>
