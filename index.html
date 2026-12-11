@@ -162,6 +162,8 @@ function freeHTML(){
   return`<div class="card"><div class="top"><span class="tag tFree">무료</span><b>${esc(o.s[0])}</b></div><div class="meta">${fmt(o.k)} ${how(o.k)}</div>${o.s[3]?'<div class="warn">정류장 위치는 대략이에요</div>':""}${lines}${links(o.s[0],o.s[1],o.s[2])}</div>`}).join("");
 }
 
+function depHTML(r,cur,wk){if(!r.dep||(r.days==="weekday"&&!wk))return"";const rel=m=>m<720?m+1440:m;return r.dep.map(([lb,ts])=>{const nx=ts.find(t=>rel(toMin(t))>=cur);return nx?'<div class="st"><b>'+esc(lb)+'</b><span class="on">다음 차 '+nx+' · '+hm(rel(toMin(nx))-cur)+'</span></div>':'<div class="st"><b>'+esc(lb)+'</b><span class="off">오늘 운행 끝</span></div>'}).join("")}
+
 function nightHTML(){
  const now=new Date(),h=now.getHours(),mins=h*60+now.getMinutes();
  const eve=new Date(now);if(h<12)eve.setDate(eve.getDate()-1);
@@ -177,7 +179,7 @@ function nightHTML(){
   else if(cur<a)st=`<span class="on">${r.h[0]}부터 운행</span>`;
   else if(cur<=z)st=`<span class="on">운행 중 · ${r.h[1]}까지</span>`;
   else st='<span class="off">오늘 운행 끝</span>';
-  return`<div class="card"><div class="top"><span class="tag tNight">${esc(r.r)}</span><b>${esc(r.n)}</b><span class="note">${esc(r.iv)}</span></div><div>${esc(r.d)}</div><div class="meta">가까운 정류장: ${esc(s[0])} · ${fmt(k)} ${how(k)}</div><div class="st"><b>${r.h[0]}~${r.h[1]}</b>${st}</div>${r.note?`<div class="warn">${esc(r.note)}</div>`:""}${links(s[0],s[1],s[2])}</div>`}).join("");
+  return`<div class="card"><div class="top"><span class="tag tNight">${esc(r.r)}</span><b>${esc(r.n)}</b><span class="note">${esc(r.iv)}</span></div><div>${esc(r.d)}</div><div class="meta">가까운 정류장: ${esc(s[0])} · ${fmt(k)} ${how(k)}</div><div class="st"><b>${r.h[0]}~${r.h[1]}</b>${st}</div>${depHTML(r,cur,wk)}${r.note?`<div class="warn">${esc(r.note)}</div>`:""}${links(s[0],s[1],s[2])}</div>`}).join("");
 }
 
 function render(){
