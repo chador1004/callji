@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="콜지 찾기">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#0b1220">
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0BAMAAADP4xsBAAAAGFBMVEX/0z9AQ0IMEiALEiELEiALEh8KEiIFCx44HnjkAAAFJ0lEQVR42u2bz2/cRBTHZyZrOERZZisRCVVJrRUCiahtThxRKvW0UVabSsslFzgE/hgOvaPS9JILIV0riHLlhsoipLSqkCq6OIl8CIHGRKIstWJzSLDHu56Z55nnINDmlBknn33+zvs1Yy+9Sar6YWSCnqAn6Al6gp6gJ+gLQtdK/G3sE+ZWgI59UuuSyIPToeiB0yXRFnG6JPKasH+hN2Emd6ONJCSEkMZsp7/voqHjoPPpcTpqvLuwA2FPNSHk5TthNhwOBt2HHMX54qB1NxQnksPNto9i9d7K7eHI1B+D7iECOr7x2XBs8sXz3xrWgsTBnXB8Nnl6y7dG77fCounkXttWkPjNL4aFF148P+Z2VgcPQ8mVp207q+P3vpbH/p/cxurgvvzaL20bq+P5b1UpS222xup51cWjaxaCBPeU9+Sao+NWqPznTd8YHfTUcqkXUrmMJ880rvtryM2sjlu6WD4xFYT1dOijtiH6INSmRVOtZ37UF3pF1Cisjq+PzjS06R/ahyQj4NkOiTaO82KvPTJBBz/khpfW+1uEffT5z4pPN2vM6PoWaxKy9VbiA9GKZTwJxNHbj5ucENJ49v4Tsewoag0DBgxbPrehuf2BOB/a99ev76R5dt8eLepI19IEyp6IEpwuGqCZaNArO9nvlz/M1SEDDzn4SRjk1orCXEThfKLV9SvC7XyFuU2iK7khr24HxkGCmKBjVEFyo7nOf2S361eGTnLNDPMqE+Sgwu1/KFtgE0GQl5FLurt4IbREz0vT8hVbq0/FwHjZljSZ1DcRJJc7v/SzMBdpziNrD9lPE4ffAiZBRZXZFUcvu+e2xs6GvYcEokXJJ+3B2b76ndySrrn2IRNv3hoMBgOn1ZOnRHABm3vjG3F4eHedEPLdbXDIKA6I4usjGMoJyXeT5NU516jnG73b5FgZsSV6Pvr96VB30x//ZbhN4uUKWwn03KoOLTZV5XZgj3Vo17gUHGgUocuuKTrXOJbVQ41mDyyONDSBrj6WoCvmWmt8ZHbHwmr2QLWQC1ZH4zGXl1i6yGz6EJUiGj10aJUiVy2fFcgVodcsGzO5Ijo9tGi5IletH57IFNHqoS+7MkW0eujRsjxSx+ivXYP8AUNfXjXTA4AuVqSOs+FwjfSAoIsUAegBQRcpUsfagbkmeoDQ44pA9AChxxWp421JXQM9YOhRRUB6wNCjitQx9+hueT2A6Okb4sjZQ7R6Kv9Bu4ho7glljHYaiOgZIviI4y2GaOikRoQTyWnklzginumB/X7IaqYH6eE5H41Ipsg09LwIhvYzRWiHkKkEDR0uZoo4HkF/F8cT/IMin/Px1D+i39HQ3Et95EwPvJCpZ4qcxQsoHCHoZCpVBBwvJc9UVzP/4EhomvnIef7YRkMfnbs0/0ePGl7IGB0NM2gwkot6M44iocfXLNrF8uvxjLSEhL4EWlkTdEKqf8Exotwr8fCOlfEGJ80g20jofmp2anQtwRFkqTKtwwt+T5WioItWLNpDQdeL2gNACWPg8vV/eN3Y4whoanjYD0H3C3c3CQI6XLoIrZOwUxHaEWPmBAHNPcPMwoC9pEE4ssqC0SIaeWXonj2aRqZ1nkE2dmbhyCrqJa2WkVqjeXGLA+gotejXhGB0OmVaCFam44u8MqHOKgtGm9rILdFyP9i2RZMjYvpER2u1a9zSs4p6SbtlpJZo+Vppw1GHnpEfNS2FduhaZVon5N/59prdN09UXnDfEt2XX9OVMFZRL1ntruBvuMZS9YBRc9gAAAAASUVORK5CYII=">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
@@ -52,16 +52,16 @@ header h1 span{font-size:15px;color:var(--acc);font-weight:600}
 </div>
 </header>
 <style>
-#tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;margin:12px -16px 0;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+#tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;margin:12px -16px 0;padding:8px 16px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
 #tabs::-webkit-scrollbar{display:none}
-#tabs button{flex:none;min-height:40px;padding:6px 14px;border-radius:99px;font-size:15px;font-weight:600}
+#tabs button{flex:1 0 auto;min-height:40px;padding:6px 14px;border-radius:99px;font-size:15px;font-weight:600}
 #tabs button.cur{background:var(--acc);color:#111;border-color:var(--acc)}
-section{scroll-margin-top:calc(env(safe-area-inset-top) + 70px)}
+section{scroll-margin-top:70px}
 #toast{position:fixed;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:var(--sup);color:#111;font-weight:700;padding:10px 18px;border-radius:99px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 #toast.show{opacity:1}
 </style>
 <nav id="tabs" aria-label="바로가기">
-<button data-to="secCalls">콜지</button><button data-to="liveSec">실시간버스</button><button data-to="freeSec">무료셔틀</button><button data-to="secNight">심야버스</button><button data-to="secTaxi">택틀</button><button data-to="secBus">사설셔틀</button><button data-to="secBike">자전거</button>
+<button data-to="secCalls">콜지</button><button data-to="secBusAll">버스</button><button data-to="secShuttle">셔틀</button><button data-to="secTaxi">택틀</button><button data-to="secBike">자전거</button>
 </nav>
 <div id="toast" role="status"></div>
 
@@ -82,26 +82,32 @@ section{scroll-margin-top:calc(env(safe-area-inset-top) + 70px)}
 <h2>가까운 콜지 <small>등급을 누르면 바뀌어요</small></h2>
 <div id="calls"></div>
 </section>
-<section id="freeSec">
-<h2>무료 심야셔틀 <small id="freeInfo"></small></h2>
-<div id="free"></div>
-</section>
-<section id="liveSec" hidden>
-<h2>실시간 버스 도착 <small id="liveAt"></small></h2>
+<style>
+h3{font-size:16px;margin:14px 0 8px;color:var(--mute);font-weight:600;display:flex;justify-content:space-between;gap:8px}
+h3 small{font-size:13px;font-weight:400}
+</style>
+<section id="secBusAll">
+<h2>버스</h2>
+<div id="liveSec" hidden>
+<h3>실시간 도착 <small id="liveAt"></small></h3>
 <div id="live"></div>
-</section>
-<section id="secNight">
-<h2>심야버스 <small>근처 3km 안 정류장</small></h2>
+</div>
+<h3>심야버스 노선 <small>근처 3km 안 정류장</small></h3>
 <div id="night"></div>
+</section>
+<section id="secShuttle">
+<h2>셔틀</h2>
+<div id="freeSec">
+<h3>무료 심야셔틀 <small id="freeInfo"></small></h3>
+<div id="free"></div>
+</div>
+<h3>사설 셔틀 모이는 곳</h3>
+<div id="buses"></div>
+<p class="note">사설 셔틀 시간은 공개된 정보가 거의 없어요. 현장에서 알게 되면 아래 "여기를 저장하기"로 메모해 두세요.</p>
 </section>
 <section id="secTaxi">
 <h2>택틀 거점</h2>
 <div id="taxis"></div>
-</section>
-<section id="secBus">
-<h2>사설 셔틀 모이는 곳</h2>
-<div id="buses"></div>
-<p class="note">사설 셔틀 시간은 공개된 정보가 거의 없어요. 현장에서 알게 되면 아래 "여기를 저장하기"로 메모해 두세요.</p>
 </section>
 <section>
 <h2>내가 저장한 곳</h2>
