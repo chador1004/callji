@@ -51,6 +51,19 @@ header h1 span{font-size:15px;color:var(--acc);font-weight:600}
 </div>
 </div>
 </header>
+<style>
+#tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;margin:12px -16px 0;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:none;min-height:40px;padding:6px 14px;border-radius:99px;font-size:15px;font-weight:600}
+#tabs button.cur{background:var(--acc);color:#111;border-color:var(--acc)}
+section{scroll-margin-top:calc(env(safe-area-inset-top) + 70px)}
+#toast{position:fixed;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:var(--sup);color:#111;font-weight:700;padding:10px 18px;border-radius:99px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+#toast.show{opacity:1}
+</style>
+<nav id="tabs" aria-label="바로가기">
+<button data-to="secCalls">콜지</button><button data-to="liveSec">실시간버스</button><button data-to="freeSec">무료셔틀</button><button data-to="secNight">심야버스</button><button data-to="secTaxi">택틀</button><button data-to="secBus">사설셔틀</button><button data-to="secBike">자전거</button>
+</nav>
+<div id="toast" role="status"></div>
 
 <style>
 .g{min-width:44px;min-height:44px;border-radius:10px;font-weight:700;font-size:18px;padding:0}
@@ -65,7 +78,7 @@ header h1 span{font-size:15px;color:var(--acc);font-weight:600}
 .st b{font-size:16px}
 .st .on{color:var(--acc);font-weight:700}.st .off{color:var(--mute)}
 </style>
-<section>
+<section id="secCalls">
 <h2>가까운 콜지 <small>등급을 누르면 바뀌어요</small></h2>
 <div id="calls"></div>
 </section>
@@ -77,15 +90,15 @@ header h1 span{font-size:15px;color:var(--acc);font-weight:600}
 <h2>실시간 버스 도착 <small id="liveAt"></small></h2>
 <div id="live"></div>
 </section>
-<section>
+<section id="secNight">
 <h2>심야버스 <small>근처 3km 안 정류장</small></h2>
 <div id="night"></div>
 </section>
-<section>
+<section id="secTaxi">
 <h2>택틀 거점</h2>
 <div id="taxis"></div>
 </section>
-<section>
+<section id="secBus">
 <h2>사설 셔틀 모이는 곳</h2>
 <div id="buses"></div>
 <p class="note">사설 셔틀 시간은 공개된 정보가 거의 없어요. 현장에서 알게 되면 아래 "여기를 저장하기"로 메모해 두세요.</p>
@@ -102,7 +115,7 @@ header h1 span{font-size:15px;color:var(--acc);font-weight:600}
 .bs{min-width:96px}
 .ok{background:#1f3b2f;color:var(--ok);border-color:#2f6b4c}.no{background:#3b1f24;color:#ff9aa5;border-color:#6b2f3a}
 </style>
-<section>
+<section id="secBike">
 <h2>공유자전거 <small id="bkRegion"></small></h2>
 <div id="liveBike"></div>
 <div class="card" id="bikes"></div>
@@ -208,20 +221,22 @@ function render(){
 }
 
 let liveT=0;
+const liveKey=b=>{if(b.min!=null)return b.min;const m=String(b.msg||"");if(/곧 도착/.test(m))return 0;const x=m.match(/(\d+)분/);if(x)return +x[1];if(/출발대기/.test(m))return 900;return 999};
 function live(force){
  if(!D||!D.live||!here)return;
  if(!force&&Date.now()-liveT<45000)return;liveT=Date.now();
  $("liveSec").hidden=false;$("liveAt").textContent="불러오는 중…";
  fetch(D.live+"/near?lat="+here.la+"&lng="+here.lo).then(r=>r.json()).then(j=>{
   const t=new Date();$("liveAt").textContent=String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0")+" 기준";
-  const st=j.stations||[];
+  const st=(j.stations||[]).filter(s=>!/미정차/.test(s.name)&&(s.buses||[]).length);
   $("live").innerHTML=st.length?st.map(s=>{
-   const list=(s.buses||[]).slice().sort((a,b)=>(a.min==null?999:a.min)-(b.min==null?999:b.min)).slice(0,6);
+   const seen=new Set();
+   const list=(s.buses||[]).filter(b=>{const k=b.route+"|"+(b.msg||b.min);if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>liveKey(a)-liveKey(b)).slice(0,6);
    const bs=list.map(b=>{
     let m;
     if(b.msg!==undefined)m=b.msg||"정보 없음";
     else m=b.min==null?"도착 정보 없음":(b.min+"분 후"+(b.left!=null?" ("+b.left+"정류장 전)":""));
-    const off=/운행종료|출발대기|정보 없음/.test(m);
+    const off=liveKey(b)>=900;
     return '<div class="st"><b>'+esc(b.route)+'</b><span class="'+(off?"off":"on")+'">'+esc(m)+'</span></div>';
    }).join("")||'<p class="note">지금 도착 예정인 버스가 없어요.</p>';
    return '<div class="card"><div class="top"><span class="tag tNight">'+esc(s.src)+'</span><b>'+esc(s.name)+'</b><span class="note">'+esc(s.no)+'</span></div><div class="meta">'+fmt(s.dist/1000)+' '+how(s.dist/1000)+'</div>'+bs+'</div>';
@@ -232,6 +247,7 @@ function live(force){
  }).catch(()=>{$("liveAt").textContent="연결 실패";});
 }
 
+let toastT;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),1800)}
 function setHere(la,lo,label,sub){here={la,lo};$("locTxt").textContent=label;$("locSub").textContent=sub||"";render();live(true)}
 function fromHash(){const m=location.hash.match(/^#at(\d+)-(\d+)-(\d+)-(\d+)/);if(!m)return false;setHere(+(m[1]+"."+m[2]),+(m[3]+"."+m[4]),"📍 단축어로 받은 위치","");return true}
 function fail(msg){if(fromHash())return;$("locTxt").textContent="위치를 못 잡았어요";$("locSub").textContent=msg+" 지역을 직접 골라 주세요.";if(!here){here={la:37.4980,lo:127.0276};render()}}
@@ -245,8 +261,9 @@ function fillPick(){const p=$("pick");p.length=1;D.calls.forEach((c,i)=>p.add(ne
 $("pick").addEventListener("change",e=>{const v=e.target.value;if(v==="")return;const c=D.calls[+v];setHere(c[3],c[4],"📍 "+c[0]+" (직접 선택)","");e.target.value=""});
 $("gpsBtn").addEventListener("click",gps);
 document.addEventListener("click",e=>{
+ const tb=e.target.closest("[data-to]");if(tb){const el=$(tb.dataset.to);if(el&&!el.hidden){el.scrollIntoView({behavior:"smooth"});}else toast("지금은 보여줄 정보가 없어요");return}
  const g=e.target.closest("[data-g]");if(g){const n=g.dataset.g,c=D.calls.find(x=>x[0]===n),o=["A","B","C","?"],cur=grades[n]||c[1];grades[n]=o[(o.indexOf(cur)+1)%4];sv("cj_grades",grades);render();return}
- const b=e.target.closest("[data-b]");if(b){const r=regionHere(),o=bikeSt[r]||(bikeSt[r]={}),cur=o[b.dataset.b];if(cur===undefined)o[b.dataset.b]="ok";else if(cur==="ok")o[b.dataset.b]="no";else delete o[b.dataset.b];sv("cj_bikes",bikeSt);render();return}
+ const b=e.target.closest("[data-b]");if(b){const r=regionHere(),o=bikeSt[r]||(bikeSt[r]={}),cur=o[b.dataset.b];if(cur===undefined)o[b.dataset.b]="ok";else if(cur==="ok")o[b.dataset.b]="no";else delete o[b.dataset.b];sv("cj_bikes",bikeSt);render();toast(r+" · "+b.dataset.b+": "+({ok:"된다",no:"안 된다"}[o[b.dataset.b]]||"확인 전")+" 저장했어요");return}
  const d=e.target.closest("[data-del]");if(d){mine.splice(+d.dataset.del,1);sv("cj_mine",mine);render()}
 });
 $("add").addEventListener("submit",e=>{e.preventDefault();if(!here)return;mine.push({n:$("aName").value.trim(),t:$("aType").value,g:$("aGrade").value,memo:$("aMemo").value.trim(),la:here.la,lo:here.lo});sv("cj_mine",mine);e.target.reset();render()});
