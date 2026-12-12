@@ -164,19 +164,54 @@ const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+Stri
 const toMin=t=>{const[h,m]=t.split(":").map(Number);return h*60+m};
 const hm=m=>m<60?m+"분 후":Math.floor(m/60)+"시간 "+(m%60?m%60+"분 ":"")+"후";
 
-const TR={},TRp=new Set();
+const TR={},TRp=new Set(),LC=ld("cj_lane",{}),ST={};
+const relm=m=>m<240?m+1440:m;
+const oj=p=>fetch("https://api.odsay.com/v1/api/"+p+"&apiKey="+encodeURIComponent(D.odsay)).then(r=>r.json());
+async function busOK(ids,dep){
+ for(const id of ids){
+  let v=LC[id];
+  if(!v){const j=await oj("busLaneDetail?busID="+id),r=j.result;if(!r)throw new Error("odsay");if(!r.busFirstTime)return true;v=LC[id]=[r.busFirstTime,r.busLastTime];sv("cj_lane",LC)}
+  const f=relm(toMin(v[0])),l=relm(toMin(v[1]));
+  if(isNaN(f)||isNaN(l))return true;if(l===f){if(dep>=f-10&&dep<=f+40)return true;continue}if(l<f)return true;
+  if(dep>=f-10&&dep<=l+40)return true;
+ }
+ return false;
+}
+async function subOK(sid,way,dep){
+ const n=new Date(),e=new Date(n);if(n.getHours()<4)e.setDate(e.getDate()-1);
+ const dw=e.getDay(),key=sid+"_"+way+"_"+ymd(e);let ts=ST[key];
+ if(!ts){
+  const j=await oj("subwayTimeTable?stationID="+sid+"&wayCode="+way),r=j.result;if(!r)throw new Error("odsay");
+  const L=(dw===0?r.SunList:dw===6?r.SatList:r.OrdList)||r.OrdList||{},d=(way==1?L.up:L.down)||L.up||L.down;
+  if(!d||!d.time)return true;
+  ts=[];d.time.forEach(o=>String(o.list).split(" ").forEach(x=>{const mm=parseInt(x,10),h=+o.Idx;if(!isNaN(mm)&&!isNaN(h))ts.push((h<4?h+24:h)*60+mm)}));
+  if(!ts.length)return true;ST[key]=ts;
+ }
+ return ts.some(x=>x>=dep);
+}
+async function pathOK(p,cur){
+ let t=cur;
+ for(const s of p.subPath||[]){
+  if(s.trafficType===2){const ids=(s.lane||[]).map(l=>l.busID).filter(Boolean);if(ids.length&&!(await busOK(ids,t)))return false}
+  else if(s.trafficType===1){if(s.startID&&!(await subOK(s.startID,s.wayCode,t)))return false}
+  t+=s.sectionTime||0;
+ }
+ return true;
+}
 function trHTML(la,lo,k){
  if(!D.odsay||!here||k<0.7)return"";
- const H=new Date().getHours();if(H>=1&&H<5)return'<span class="how tr no">대중교통 불가</span>';
  const key=here.la.toFixed(3)+","+here.lo.toFixed(3)+">"+la+","+lo,c=TR[key];
  if(c&&Date.now()-c.t<600000){if(c.m>0)return'<span class="how tr">대중교통 '+c.m+'분</span>';if(c.m===0)return'<span class="how tr no">대중교통 불가</span>';return""}
- if(!TRp.has(key)){TRp.add(key);
-  fetch("https://api.odsay.com/v1/api/searchPubTransPathT?SX="+here.lo+"&SY="+here.la+"&EX="+lo+"&EY="+la+"&apiKey="+encodeURIComponent(D.odsay)).then(r=>r.json()).then(j=>{
-   const ps=(j.result&&j.result.path)||[];
-   if(ps.length){TR[key]={t:Date.now(),m:Math.min(...ps.map(p=>p.info.totalTime))};return}
-   const er=Array.isArray(j.error)?j.error[0]:j.error,code=String(er&&er.code);
-   TR[key]={t:Date.now(),m:code==="-99"?0:-1};
-  }).catch(()=>{TR[key]={t:Date.now()-480000,m:-1}}).finally(()=>{TRp.delete(key);render()});
+ if(!TRp.has(key)){TRp.add(key);const sx=here.lo,sy=here.la;
+  (async()=>{try{
+   const j=await oj("searchPubTransPathT?SX="+sx+"&SY="+sy+"&EX="+lo+"&EY="+la);
+   const ps=((j.result&&j.result.path)||[]).sort((a,b)=>a.info.totalTime-b.info.totalTime).slice(0,5);
+   if(!ps.length){const er=Array.isArray(j.error)?j.error[0]:j.error;TR[key]={t:Date.now(),m:String(er&&er.code)==="-99"?0:-1};return}
+   const n=new Date(),hh=n.getHours(),cur=relm(hh*60+n.getMinutes());let m=0;
+   if(hh>=6&&hh<21)m=ps[0].info.totalTime;
+   else for(const p of ps){if(await pathOK(p,cur)){m=p.info.totalTime;break}}
+   TR[key]={t:Date.now(),m};
+  }catch(e){TR[key]={t:Date.now()-480000,m:-1}}finally{TRp.delete(key);render()}})();
  }
  return'<span class="how tr">대중교통 …</span>';
 }
