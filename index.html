@@ -69,7 +69,7 @@ section{scroll-margin-top:70px}
 .g{min-width:44px;min-height:44px;border-radius:10px;font-weight:700;font-size:18px;padding:0}
 .gA{background:var(--acc);color:#111;border:0}.gB{background:var(--sup);color:#111;border:0}.gC{background:#3a4660;border:0}.gq{background:transparent;border:1px dashed var(--mute);color:var(--mute)}
 .how{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;margin-left:4px}
-.walk{background:#1f3b2f;color:var(--ok)}.bike{background:#3b2f1f;color:#ffc46b}.car{background:#2a2f45;color:#b9c4ff}
+.walk{background:#1f3b2f;color:var(--ok)}.bike{background:#3b2f1f;color:#ffc46b}.car{background:#2a2f45;color:#b9c4ff}.tr{background:#1b2a44;color:#8fc3ff}.tr.no{background:#2b2230;color:var(--mute)}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .links a{font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
 .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap}
@@ -157,13 +157,41 @@ const BIKES=["따릉이","일레클","카카오T 바이크","지쿠"];
 let D=ld("cj_data",null),here=null,grades=ld("cj_grades",{}),bikeSt=ld("cj_bikes",{}),mine=ld("cj_mine",[]);
 
 const links=(n,la,lo)=>{const e=encodeURIComponent(n),me=encodeURIComponent("내 위치");
- return`<div class="links"><a href="https://map.kakao.com/link/from/${me},${here.la},${here.lo}/to/${e},${la},${lo}">카카오맵 길찾기</a><a href="nmap://route/public?slat=${here.la}&slng=${here.lo}&sname=${me}&dlat=${la}&dlng=${lo}&dname=${e}&appname=callji">네이버지도 대중교통</a></div>`};
+ return`<div class="links"><a href="nmap://route/public?slat=${here.la}&slng=${here.lo}&sname=${me}&dlat=${la}&dlng=${lo}&dname=${e}&appname=callji">네이버지도 길찾기</a></div>`};
 const near=(arr,la,lo,n,max)=>arr.map(x=>({x,k:dist(here.la,here.lo,x[la],x[lo])})).filter(o=>!max||o.k<=max).sort((a,b)=>a.k-b.k).slice(0,n);
 const regionHere=()=>{const o=near(D.calls,3,4,1)[0];return o&&o.k<12?o.x[2]:"기타 지역"};
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const toMin=t=>{const[h,m]=t.split(":").map(Number);return h*60+m};
 const hm=m=>m<60?m+"분 후":Math.floor(m/60)+"시간 "+(m%60?m%60+"분 ":"")+"후";
 
+const TR={},TRp=new Set();
+function trHTML(la,lo,k){
+ if(!D.odsay||!here||k<0.7)return"";
+ const H=new Date().getHours();if(H>=1&&H<5)return'<span class="how tr no">대중교통 불가</span>';
+ const key=here.la.toFixed(3)+","+here.lo.toFixed(3)+">"+la+","+lo,c=TR[key];
+ if(c&&Date.now()-c.t<600000){if(c.m>0)return'<span class="how tr">대중교통 '+c.m+'분</span>';if(c.m===0)return'<span class="how tr no">대중교통 불가</span>';return""}
+ if(!TRp.has(key)){TRp.add(key);
+  fetch("https://api.odsay.com/v1/api/searchPubTransPathT?SX="+here.lo+"&SY="+here.la+"&EX="+lo+"&EY="+la+"&apiKey="+encodeURIComponent(D.odsay)).then(r=>r.json()).then(j=>{
+   const ps=(j.result&&j.result.path)||[];
+   if(ps.length){TR[key]={t:Date.now(),m:Math.min(...ps.map(p=>p.info.totalTime))};return}
+   const er=Array.isArray(j.error)?j.error[0]:j.error,code=String(er&&er.code);
+   TR[key]={t:Date.now(),m:code==="-99"?0:-1};
+  }).catch(()=>{TR[key]={t:Date.now()-480000,m:-1}}).finally(()=>{TRp.delete(key);render()});
+ }
+ return'<span class="how tr">대중교통 …</span>';
+}
+let AD=null;
+function addr(la,lo){
+ if(AD&&dist(AD.la,AD.lo,la,lo)<0.1){if(AD.t)$("locTxt").textContent="📍 "+AD.t;return}
+ AD={la,lo,t:""};
+ fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=ko&lat="+la+"&lon="+lo).then(r=>r.json()).then(j=>{
+  const a=j.address||{},P={"서울특별시":"서울","경기도":"경기","인천광역시":"인천"};
+  const top=P[a.city]||P[a.province]||a.province||"",city=P[a.city]?"":(a.city||a.county||"");
+  const road=a.road?a.road+(a.house_number?" "+a.house_number:""):"";
+  const x=[...new Set([top,city,a.borough,a.quarter||a.suburb||a.neighbourhood||a.village,road].filter(Boolean))].join(" ");
+  if(!x)return;AD.t=x;if(here&&here.la===la&&here.lo===lo)$("locTxt").textContent="📍 "+x;
+ }).catch(()=>{AD=null});
+}
 function freeHTML(){
  const F=D.free,now=new Date(),h=now.getHours(),mins=h*60+now.getMinutes();
  const svc=new Date(now);if(h>=12)svc.setDate(svc.getDate()+1);
@@ -209,7 +237,7 @@ function nightHTML(){
 function render(){
  if(!here||!D)return;
  const c=new Date();$("clock").textContent=String(c.getHours()).padStart(2,"0")+":"+String(c.getMinutes()).padStart(2,"0");
- $("calls").innerHTML=near(D.calls,3,4,4).map(({x,k})=>{const g=grades[x[0]]||x[1];return`<div class="card"><div class="top"><button class="g g${g==="?"?"q":g}" data-g="${esc(x[0])}" aria-label="${esc(x[0])} 등급 바꾸기">${g}</button><b>${esc(x[0])}</b></div><div class="meta">${fmt(k)} ${how(k)}</div>${links(x[0],x[3],x[4])}</div>`}).join("");
+ $("calls").innerHTML=near(D.calls,3,4,4).map(({x,k})=>{const g=grades[x[0]]||x[1];return`<div class="card"><div class="top"><button class="g g${g==="?"?"q":g}" data-g="${esc(x[0])}" aria-label="${esc(x[0])} 등급 바꾸기">${g}</button><b>${esc(x[0])}</b></div><div class="meta">${fmt(k)} ${how(k)}${trHTML(x[3],x[4],k)}</div>${links(x[0],x[3],x[4])}</div>`}).join("");
  $("free").innerHTML=freeHTML();
  $("night").innerHTML=nightHTML();
  const ts=near(D.taxis,3,4,3,25);
@@ -255,12 +283,12 @@ function live(force){
 
 let toastT;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),1800)}
 function setHere(la,lo,label,sub){here={la,lo};$("locTxt").textContent=label;$("locSub").textContent=sub||"";render();live(true)}
-function fromHash(){const m=location.hash.match(/^#at(\d+)-(\d+)-(\d+)-(\d+)/);if(!m)return false;setHere(+(m[1]+"."+m[2]),+(m[3]+"."+m[4]),"📍 단축어로 받은 위치","");return true}
+function fromHash(){const m=location.hash.match(/^#at(\d+)-(\d+)-(\d+)-(\d+)/);if(!m)return false;setHere(+(m[1]+"."+m[2]),+(m[3]+"."+m[4]),"📍 단축어로 받은 위치","");addr(here.la,here.lo);return true}
 function fail(msg){if(fromHash())return;$("locTxt").textContent="위치를 못 잡았어요";$("locSub").textContent=msg+" 지역을 직접 골라 주세요.";if(!here){here={la:37.4980,lo:127.0276};render()}}
 function gps(){
  $("locTxt").textContent="위치를 확인하는 중…";
  if(!navigator.geolocation)return fail("이 브라우저는 위치를 지원하지 않아요.");
- navigator.geolocation.getCurrentPosition(p=>setHere(p.coords.latitude,p.coords.longitude,"📍 현재 위치","정확도 약 "+Math.round(p.coords.accuracy)+"m"),e=>fail(e.code===1?"위치 권한이 꺼져 있어요. 설정 > 개인정보 보호 > 위치 서비스 > Safari 웹사이트를 '앱을 사용하는 동안'으로 바꿔 주세요.":"GPS 신호가 약해요."),{enableHighAccuracy:true,timeout:10000,maximumAge:20000});
+ navigator.geolocation.getCurrentPosition(p=>{setHere(p.coords.latitude,p.coords.longitude,"📍 현재 위치","정확도 약 "+Math.round(p.coords.accuracy)+"m");addr(p.coords.latitude,p.coords.longitude)},e=>fail(e.code===1?"위치 권한이 꺼져 있어요. 설정 > 개인정보 보호 > 위치 서비스 > Safari 웹사이트를 '앱을 사용하는 동안'으로 바꿔 주세요.":"GPS 신호가 약해요."),{enableHighAccuracy:true,timeout:10000,maximumAge:20000});
 }
 function fillPick(){const p=$("pick");p.length=1;D.calls.forEach((c,i)=>p.add(new Option(c[2]+" · "+c[0],i)))}
 
